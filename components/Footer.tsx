@@ -52,6 +52,13 @@ export function Footer() {
                 </a>
               </li>
             )}
+            {business.reviewUrl && (
+              <li>
+                <Link href="/review" prefetch={false} className="hover:text-sand">
+                  Review us on Google ★
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
 

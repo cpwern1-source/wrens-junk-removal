@@ -22,7 +22,14 @@
  * ============================================================================
  */
 
-export type Service = { icon: string; title: string; blurb: string };
+export type Service = {
+  icon: string;
+  title: string;
+  blurb: string; // short line used on the home cards
+  slug: string; // URL for its landing page: /services/<slug>
+  keyword: string; // the search phrase this page targets, e.g. "furniture removal"
+  long: string; // 1–2 sentence intro for the service landing page
+};
 export type Step = { number: string; title: string; blurb: string };
 export type Faq = { q: string; a: string };
 export type Testimonial = { quote: string; name: string; location: string };
@@ -64,17 +71,27 @@ export const site = {
     openingHoursSchema: "Mo-Sa 07:00-19:00", // schema.org format for SEO
 
     url: "https://wrensjunkremoval.com", // ⚠️ SWAP once live
-    googleBusinessUrl: "", // paste the Google Business Profile link when created
+    googleBusinessUrl: "", // public Google Business Profile / Maps listing link
+    // ⚠️ SWAP — the "write a review" link for your Google Business Profile.
+    // Get it: Google Business Profile → Ask for reviews → copy the short link
+    // (looks like https://g.page/r/XXXXXXXX/review). Powers /review + the
+    // review CTAs. Leave blank to hide every review prompt.
+    reviewUrl: "",
     facebookUrl: "",
     instagramUrl: "",
     copyrightLine: "Locally owned & operated.",
+
+    // Map coordinates for local SEO (LocalBusiness geo). ⚠️ SWAP to the exact
+    // spot — Google "right-click → What's here?" gives decimal lat/lng.
+    // Default is downtown Bozeman, MT.
+    geo: { lat: 45.6794, lng: -111.0448 },
   },
 
   // ──────────────────────────────────────────────────────────────────────
   //  NAV — top navigation links
   // ──────────────────────────────────────────────────────────────────────
   nav: [
-    { label: "Services", href: "/#services" },
+    { label: "Services", href: "/services" },
     { label: "Service Areas", href: "/#service-areas" },
     { label: "About", href: "/about" },
   ],
@@ -117,6 +134,17 @@ export const site = {
       "construction debris removal",
     ],
     ogImage: "/brand/wrens-logo.webp",
+
+    // Google Search Console verification token. Get it from Search Console →
+    // Settings → Ownership verification → HTML tag, and paste ONLY the content
+    // value (the long string), not the whole tag. Blank = no tag rendered.
+    googleSiteVerification: "",
+
+    // ⚠️ HONEST schema only. Fill these in with your REAL Google rating +
+    // review count once you have reviews — they emit star-rating structured
+    // data. Leave blank until then: never publish numbers you don't have, and
+    // keep them in sync with your live Google rating. Blank = no rating schema.
+    aggregateRating: { ratingValue: "", reviewCount: "" },
   },
 
   // ──────────────────────────────────────────────────────────────────────
@@ -151,12 +179,12 @@ export const site = {
       subtitle:
         "If it's junk and it's not hazardous, we'll take it. Here's the kind of work we do every day.",
       items: [
-        { icon: "🛋️", title: "Furniture & Mattresses", blurb: "Couches, beds, dressers, desks — hauled out and disposed of right." },
-        { icon: "🧊", title: "Appliances", blurb: "Fridges, washers, dryers, water heaters, hot tubs — we take it all." },
-        { icon: "🏚️", title: "Garage & Estate Cleanouts", blurb: "Full garages, basements, attics, and whole-property cleanouts." },
-        { icon: "🌲", title: "Yard & Landscaping Debris", blurb: "Branches, brush, fencing, sod, and seasonal yard waste." },
-        { icon: "🔨", title: "Construction Debris", blurb: "Remodel and demo debris, drywall, lumber, flooring, and more." },
-        { icon: "🏢", title: "Commercial & Rentals", blurb: "Offices, retail, landlords, and turnover cleanouts between tenants." },
+        { icon: "🛋️", title: "Furniture & Mattress Removal", slug: "furniture-removal", keyword: "furniture removal", blurb: "Couches, beds, dressers, desks — hauled out and disposed of right.", long: "Old couch, worn-out mattress, a dresser that won't fit down the stairs? We carry it out from anywhere in the home and dispose of it responsibly — you don't lift a thing." },
+        { icon: "🧊", title: "Appliance Removal", slug: "appliance-removal", keyword: "appliance removal", blurb: "Fridges, washers, dryers, water heaters, hot tubs — we take it all.", long: "Refrigerators, washers, dryers, water heaters, and even hot tubs — we handle the heavy, awkward appliances most haulers dread, and recycle them the right way." },
+        { icon: "🏚️", title: "Garage & Estate Cleanouts", slug: "estate-cleanouts", keyword: "estate cleanout", blurb: "Full garages, basements, attics, and whole-property cleanouts.", long: "From a packed garage to a full estate or foreclosure cleanout, we clear the whole space quickly and respectfully — donating and recycling whatever we can along the way." },
+        { icon: "🌲", title: "Yard & Landscaping Debris", slug: "yard-debris-removal", keyword: "yard debris removal", blurb: "Branches, brush, fencing, sod, and seasonal yard waste.", long: "Branches, brush, old fencing, sod, and storm debris — we haul away the yard waste your curbside bin won't take so your property is clean and clear." },
+        { icon: "🔨", title: "Construction & Demo Debris", slug: "construction-debris-removal", keyword: "construction debris removal", blurb: "Remodel and demo debris, drywall, lumber, flooring, and more.", long: "Remodel, renovation, and demolition debris — drywall, lumber, flooring, fixtures — removed fast so your crew stays on schedule and your job site stays safe." },
+        { icon: "🏢", title: "Commercial & Rental Cleanouts", slug: "commercial-junk-removal", keyword: "commercial junk removal", blurb: "Offices, retail, landlords, and turnover cleanouts between tenants.", long: "Offices, retail spaces, and rental turnovers — we work around your schedule to clear out furniture, equipment, and tenant leftovers between occupants." },
       ] as Service[],
     },
 
@@ -286,6 +314,31 @@ export const site = {
     // {owner} token filled from business.owner
     body: "Thanks for reaching out. {owner} will review your request and get back to you with a quote — usually within a few hours.",
     subBody: "Keep an eye on your phone or email.",
+    // Review ask — only shown if business.reviewUrl is set.
+    reviewPrompt: "Already worked with us?",
+    reviewCta: "Leave a 5-Star Google Review ★",
+  },
+
+  // ──────────────────────────────────────────────────────────────────────
+  //  SERVICE LANDING PAGES  (/services/<slug>) — {service} {keyword} {areas}
+  //  {owner} tokens filled at render time. One page per home.services item.
+  // ──────────────────────────────────────────────────────────────────────
+  servicePage: {
+    eyebrow: "Our Services",
+    // Heading + subhead on each service page.
+    heroSubhead: "Serving {areas}. {tagline} Fast, upfront pricing and we do all the lifting.",
+    includesTitle: "Why neighbors call {name}",
+    includes: [
+      "Upfront, no-surprise pricing",
+      "We do 100% of the lifting & loading",
+      "Donation & recycling first — landfill last",
+      "Same-week, often same-day availability",
+    ],
+    areasTitle: "Where we work",
+    ctaTitle: "Ready for {keyword}? Let's clear it out.",
+    indexEyebrow: "What We Do",
+    indexTitle: "Our Junk Removal Services",
+    indexSubtitle: "Pick the job you need done — or just send a quote and we'll sort it out.",
   },
 
   // ──────────────────────────────────────────────────────────────────────

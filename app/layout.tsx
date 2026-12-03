@@ -46,6 +46,9 @@ export const metadata: Metadata = {
     ],
   },
   robots: { index: true, follow: true },
+  ...(site.seo.googleSiteVerification
+    ? { verification: { google: site.seo.googleSiteVerification } }
+    : {}),
 };
 
 // Brand palette → CSS custom properties. globals.css maps these onto the

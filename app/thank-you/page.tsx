@@ -29,6 +29,15 @@ export default function ThankYouPage() {
             Back to Home
           </LinkButton>
         </div>
+
+        {business.reviewUrl && (
+          <div className="mt-12 border-t border-cream/15 pt-8">
+            <p className="text-cream/70">{site.thankYou.reviewPrompt}</p>
+            <LinkButton href="/review" prefetch={false} variant="secondary" size="lg" className="mt-3">
+              {site.thankYou.reviewCta}
+            </LinkButton>
+          </div>
+        )}
       </Container>
     </section>
   );
