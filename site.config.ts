@@ -58,8 +58,8 @@ export const site = {
     description:
       "Full-service junk removal and disposal serving Bozeman, Belgrade & Big Sky. Locally owned. We do the heavy lifting — you just point.",
 
-    phone: "(330) 503-0349", // display format
-    phoneHref: "+13305030349", // tel: link format (no spaces/parens)
+    phone: "(406) 602-5558", // display format
+    phoneHref: "+14066025558", // tel: link format (no spaces/parens)
     email: "cpwern1@gmail.com", // public-facing + where leads are sent
 
     serviceArea: ["Bozeman", "Belgrade", "Big Sky"],
